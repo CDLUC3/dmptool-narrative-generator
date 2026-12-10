@@ -507,7 +507,7 @@ Handlebars.registerHelper(
  *
  * @param display The options for displaying parts of the narrative
  * (e.g. show unanswered questions)
- * @param margin The margins to use when rendering the HTML
+ * @param margin The page margins (in millimeters) to use when rendering the HTML
  * @param font The font to use when rendering the HTML
  * @param data The maDMP record to render
  * @returns The rendered HTML
@@ -525,10 +525,10 @@ export function renderHTML(
       <title>{{title}}</title>
       <style>
         @page {
-          margin-top: ${margin?.marginTop}px;
-          margin-right: ${margin?.marginRight}px;
-          margin-bottom: ${margin?.marginBottom}px;
-          margin-left: ${margin?.marginLeft}px;
+          margin-top: ${margin?.marginTop}mm;
+          margin-right: ${margin?.marginRight}mm;
+          margin-bottom: ${margin?.marginBottom}mm;
+          margin-left: ${margin?.marginLeft}mm;
         }
         body {
           font-family: ${font?.fontFamily};

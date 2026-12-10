@@ -14,7 +14,8 @@ import {
   safeNumber,
   safeBoolean,
   pointsToFontSize,
-  getFontFamily
+  getFontFamily,
+  removeCustomizations
 } from "./helper.js";
 import { type Request } from "express-jwt";
 import type { DMPToolDMPType } from "@dmptool/types";
@@ -49,6 +50,7 @@ const TXT_TYPE = "text/plain";
 const PDF_TYPE = "application/pdf";
 
 // ---------------- Interfaces for formatting options ----------------
+// Page margins in millimeters
 export interface MarginInterface {
   marginTop: number;
   marginRight: number;
@@ -69,6 +71,7 @@ export interface DisplayOptionsInterface {
   includeUnansweredQuestions: boolean;
   includeResearchOutputs: boolean;
   includeRelatedWorks: boolean;
+  includeCustomizations: boolean;
 }
 
 interface OptionsInterface {
@@ -84,18 +87,19 @@ function prepareOptions(params: any): OptionsInterface {
   return {
     version: params?.version,
     display: {
-      includeCoverPage: safeBoolean(params?.includeCoverPage as string, true) || true,
-      includeSectionHeadings: safeBoolean(params?.includeSectionHeadings as string, true) || true,
-      includeQuestionText: safeBoolean(params?.includeQuestionText as string, true) || true,
-      includeUnansweredQuestions: safeBoolean(params?.includeUnansweredQuestions as string, true) || true,
-      includeResearchOutputs: safeBoolean(params?.includeResearchOutputs as string, true) || true,
-      includeRelatedWorks: safeBoolean(params?.includeRelatedWorks as string, true) || true,
+      includeCoverPage: safeBoolean(params?.includeCoverPage as string, false),
+      includeSectionHeadings: safeBoolean(params?.includeSectionHeadings as string, false),
+      includeQuestionText: safeBoolean(params?.includeQuestionText as string, false),
+      includeUnansweredQuestions: safeBoolean(params?.includeUnansweredQuestions as string, false),
+      includeResearchOutputs: safeBoolean(params?.includeResearchOutputs as string, false),
+      includeRelatedWorks: safeBoolean(params?.includeRelatedWorks as string, false),
+      includeCustomizations: safeBoolean(params?.includeCustomizations as string, false),
     },
     margin: {
-      marginTop: safeNumber(params?.marginTop as string, 76),
-      marginRight: safeNumber(params?.marginRight as string, 96),
-      marginBottom: safeNumber(params?.marginBottom as string, 76),
-      marginLeft: safeNumber(params?.marginLeft as string, 96),
+      marginTop: safeNumber(params?.marginTop as string, 20),
+      marginRight: safeNumber(params?.marginRight as string, 25.4),
+      marginBottom: safeNumber(params?.marginBottom as string, 20),
+      marginLeft: safeNumber(params?.marginLeft as string, 25.4),
     },
     font: {
       fontFamily: getFontFamily(params?.fontFamily as string),
@@ -270,16 +274,20 @@ app.get("/dmps/{*splat}/narrative{.:ext}", requireAuth, async (req: Request, res
       return;
     }
 
+    // Leave out the template customizations (CUSTOM sections and questions) unless they were requested.
+    // The JSON format always returns the full maDMP record.
+    const narrativeDMP = display.includeCustomizations ? maDMP.dmp : removeCustomizations(maDMP.dmp);
+
     // Determine which format the user requested and render it accordingly.
     const acceptedTypes = processAccept(accept);
     if (acceptedTypes.includes(CSV_TYPE)) {
-      const csv = renderCSV(display, maDMP.dmp);
+      const csv = renderCSV(display, narrativeDMP);
       requestLogger.debug({ dmpId, jti: token?.jti }, "Generating CSV");
       res.type("csv").send(csv);
       return;
 
     } else if (acceptedTypes.includes(DOCX_TYPE)) {
-      const html = renderHTML(display, margin, font, maDMP.dmp);
+      const html = renderHTML(display, margin, font, narrativeDMP);
       // Render the HTML first. This will be used to generate the DOCX
       const docx = await renderDOCX(
         requestLogger,
@@ -298,7 +306,7 @@ app.get("/dmps/{*splat}/narrative{.:ext}", requireAuth, async (req: Request, res
       return;
 
     } else if (acceptedTypes.includes(HTML_TYPE)) {
-      const html = renderHTML(display, margin, font, maDMP.dmp);
+      const html = renderHTML(display, margin, font, narrativeDMP);
       requestLogger.debug({ dmpId, jti: token?.jti }, "Generating HTML");
       res.type("html").send(html);
       return;
@@ -311,7 +319,7 @@ app.get("/dmps/{*splat}/narrative{.:ext}", requireAuth, async (req: Request, res
     } else if (acceptedTypes.includes(PDF_TYPE)) {
       // Render the HTML which is then used to render the PDF
       const pdf = await renderPDF(
-        renderHTML(display, margin, font, maDMP.dmp)
+        renderHTML(display, margin, font, narrativeDMP)
       );
       requestLogger.debug({ dmpId, jti: token?.jti }, "Generating PDF");
       res.setHeader("Content-Type", PDF_TYPE);
@@ -325,7 +333,7 @@ app.get("/dmps/{*splat}/narrative{.:ext}", requireAuth, async (req: Request, res
     } else if (acceptedTypes.includes(TXT_TYPE)) {
       // Render the HTML first which is then used to render the TXT
       const txt = await renderTXT(
-        renderHTML(display, margin, font, maDMP.dmp)
+        renderHTML(display, margin, font, narrativeDMP)
       );
       requestLogger.debug({ dmpId, jti: token?.jti }, "Generating TXT");
       res.type("txt").send(txt);

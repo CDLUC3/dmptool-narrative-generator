@@ -1,6 +1,7 @@
 # dmptool-narrative-generator
 
 ## Added
+- Added the `includeCustomizations` display option. The custom sections and questions added to a template are now left out of the downloaded narrative (HTML, PDF, DOCX, TXT and CSV) unless it is `true`. JSON always returns the full DMP [#739]
 - Added `GET /templates/:versionedTemplateId/narrative{.:ext}` to download a blank published Template as a PDF or DOCX for the Funder Requirements page (any other format returns a 406). No authentication is required, but only the current published version of a public (or default) Template can be downloaded. Requires `@dmptool/utils` v2.3.0 [#633]
 - Added `loadTemplate` and `isTemplateDownloadable` to `dataAccess`
 - Added `templateHtml.ts` to render a Template as HTML, following the layout of the old DMP Tool template export (owner and title, sections, then the question text, options, requirements, example/default answer and guidance for each question)
@@ -58,6 +59,8 @@
 - Updated the `glob` and `js-yaml` dependencies
 
 ## Fixed
+- Fixed the display options (`includeCoverPage`, `includeSectionHeadings`, etc.) always being `true`, which meant the download page checkboxes were ignored. They now default to `false` when not specified [#739]
+- Fixed the large page margins in DOCX downloads of Templates. The default margins were in pixels (`96`/`76`) but the DOCX renderer treats margins as millimeters, so they became ~3.8"/3". Margins are now millimeters everywhere: the defaults are `25.4` (left/right) and `20` (top/bottom), and the HTML/PDF `@page` CSS uses `mm`, so plan PDFs now get the margins chosen on the download page [#633]
 - Removed an `it.only` in `server.spec.ts` that was skipping 20 of the `server` tests
 - Added override for `js-yaml` (`^4.1.1`) under `@istanbuljs/load-nyc-config` to remove the vulnerable `argparse@1`/`sprintf-js` dependency chain from `jest`/`ts-jest`. High vulnerability in `handlebars` was addressed by updating to `v4.7.10` via `npm audit fix` [#470]
 - Fixed `hasPermissionToDownloadNarrative` to allow users to download their own plan even if its not yet published

@@ -10,6 +10,7 @@ const defaultDisplayOptions = {
   includeUnansweredQuestions: true,
   includeResearchOutputs: true,
   includeRelatedWorks: true,
+  includeCustomizations: true,
 };
 
 describe("renderCsv + answerToCSV integration", () => {
