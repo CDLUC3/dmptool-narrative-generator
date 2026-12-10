@@ -101,6 +101,19 @@ describe("maskPII", () => {
     expect(dmp).toEqual(original);
   });
 
+  it("should leave unexpected values in masked properties untouched", () => {
+    const data = {
+      contact: { mbox: null, contact_id: "admin@nsf.gov" },
+      contributor: [
+        { mbox: 123, contributor_id: null },
+        { contributor_id: [{ type: "other" }, "admin@nsf.gov"] },
+        { contributor_id: { identifier: 42, type: "other" } },
+      ],
+    };
+
+    expect(maskPII(data)).toEqual(data);
+  });
+
   it("should handle primitive and empty input", () => {
     expect(maskPII(undefined)).toBeUndefined();
     expect(maskPII(null)).toBeNull();
