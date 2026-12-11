@@ -39,6 +39,7 @@ import {
   type UserPlanInterface
 } from "./dataAccess.js";
 import { requireAuth } from "./auth.js";
+import { maskPII } from "./mask.js";
 
 dotenv.config();
 
@@ -312,8 +313,9 @@ app.get("/dmps/{*splat}/narrative{.:ext}", requireAuth, async (req: Request, res
       return;
 
     } else if (acceptedTypes.includes(JSON_TYPE)) {
-      requestLogger.debug({ dmpId, jti: token?.jti }, "Generating JSON");
-      res.type("json").send(maDMP.dmp);
+      requestLogger.debug({ dmpId, jti: token?.jti, masked: !token }, "Generating JSON");
+      // Anonymous callers can only reach a public DMP, and must not see its PII
+      res.type("json").send(token ? maDMP.dmp : maskPII(maDMP.dmp));
       return;
 
     } else if (acceptedTypes.includes(PDF_TYPE)) {

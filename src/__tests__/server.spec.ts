@@ -128,7 +128,7 @@ const csv = await import('../csv.js');
 const pdf = await import('../pdf.js');
 const docx = await import('../docx.js');
 const txt = await import('../txt.js');
-const dataAccess= await import('../dataAccess.js');
+const dataAccess = await import('../dataAccess.js');
 const templateHtml = await import('../templateHtml.js');
 const app = (await import('../server.js')).default;
 
@@ -253,6 +253,42 @@ describe('Server', () => {
       expect(response.status).toBe(200);
       expect(response.type).toBe('application/json');
       expect(response.body).toEqual(mockMaDMP.dmp);
+    });
+
+    describe('PII masking for JSON', () => {
+      beforeEach(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (mockMaDMP.dmp as any).contact = {
+          name: 'Jane Doe',
+          mbox: 'jane.doe@example.org',
+          contact_id: [{ identifier: 'jane.doe@example.org', type: 'other' }],
+        };
+      });
+
+      it('should mask emails when the caller is not logged in', async () => {
+        const response = await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.json');
+
+        expect(response.status).toBe(200);
+        expect(response.body.contact.mbox).toBe('j***@example.org');
+        expect(response.body.contact.contact_id[0].identifier).toBe('j***@example.org');
+        expect(response.body.contact.name).toBe('Jane Doe');
+      });
+
+      it('should not mask emails when the caller is logged in', async () => {
+        mockRequireAuth.mockImplementationOnce((req: Request, _res: Response, next: NextFunction) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (req as any).auth = { id: 1, email: 'test@example.com', jti: 'abc' };
+          next();
+        });
+
+        const response = await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.json');
+
+        expect(response.status).toBe(200);
+        expect(response.body.contact.mbox).toBe('jane.doe@example.org');
+        expect(response.body.contact.contact_id[0].identifier).toBe('jane.doe@example.org');
+      });
     });
 
     it('should default the display options to false when none are specified', async () => {

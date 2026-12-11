@@ -2,6 +2,7 @@
 
 ## Added
 - Added the `includeCustomizations` display option. The custom sections and questions added to a template are now left out of the downloaded narrative (HTML, PDF, DOCX, TXT and CSV) unless it is `true`. JSON always returns the full DMP [#739]
+- Added masking on emails, which are PII, for a user who is not logged in and is viewing the `json` format [#364]
 - Added `GET /templates/:versionedTemplateId/narrative{.:ext}` to download a blank published Template as a PDF or DOCX for the Funder Requirements page (any other format returns a 406). No authentication is required, but only the current published version of a public (or default) Template can be downloaded. Requires `@dmptool/utils` v2.3.0 [#633]
 - Added `loadTemplate` and `isTemplateDownloadable` to `dataAccess`
 - Added `templateHtml.ts` to render a Template as HTML, following the layout of the old DMP Tool template export (owner and title, sections, then the question text, options, requirements, example/default answer and guidance for each question)
@@ -25,6 +26,7 @@
 - Added this `CHANGELOG.md`, `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` files
 
 ## Updated
+- Ran `npm audit fix` to fix security vulnerabilities in `cross-spawn` (critical, `7.1.2`), `ws` (high, `8.23.2`), `terser` (`5.51.4`) and `glob` (`13.0.7`), and in `minimatch` for `eslint` (`10.16.0`), `@eslint/config-array` (`0.23.7`) and `@typescript-eslint/*` (`8.75.0`) [#364]
 - Moved the format detection (file extension or `Accept` header) in `server.ts` into a `determineAccept` helper, and the `LOG_LEVEL`/`ENV` parsing into a `loadEnvSettings` helper that both the DMP and Template routes use
 - Fixed out of sync package-lock for html-sanitizer
 - Updated eslint dependencies
