@@ -7,6 +7,21 @@ describe("maskEmail", () => {
     expect(maskEmail("jane.doe+dmp@sub.example.org")).toBe("j***@sub.example.org");
   });
 
+  it("should mask valid emails with subdomains and unusual characters", () => {
+    [
+      ["bob.smith_123@sub-domain.example.com", "b***@sub-domain.example.com"],
+      ["first-last@dept.example.co.uk", "f***@dept.example.co.uk"],
+      ["user%dept@example.com", "u***@example.com"],
+      ["o'brien@example.com", "o***@example.com"],
+      ["!#$&*/=?^`{|}~@example.com", "!***@example.com"],
+      ["1234567@example.io", "1***@example.io"],
+      ["x@example.museum", "x***@example.museum"],
+      ["UPPER.Case@Example.COM", "U***@Example.COM"],
+      ["a@b.co", "a***@b.co"],
+      ["user@xn--80ak6aa92e.xn--p1ai", "u***@xn--80ak6aa92e.xn--p1ai"],
+    ].forEach(([email, masked]) => expect(maskEmail(email)).toBe(masked));
+  });
+
   it("should only mask a string that is entirely an email address", () => {
     [
       "<p>Contact bob@example.com</p>",
@@ -23,6 +38,10 @@ describe("maskEmail", () => {
       "https://doi.org/10.48321/D12ec02093",
       "exampleapp-dev.projects.32.dmp.38.members.38",
       "not an @ email",
+      "user@localhost",
+      "@example.com",
+      "user@",
+      "user@@example.com",
     ].forEach((value) => expect(maskEmail(value)).toBe(value));
   });
 });

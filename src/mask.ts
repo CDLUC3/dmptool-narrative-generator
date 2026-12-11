@@ -9,7 +9,9 @@
 
 // Matches a string that is entirely an email address, capturing the first character
 // of the local part and the domain so that they can be preserved.
-const EMAIL_REGEX = /^([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})$/;
+// The local part allows the characters RFC 5322 permits without quoting (e.g. `o'brien`),
+// and the domain allows internationalized (punycode) labels such as `xn--p1ai`.
+const EMAIL_REGEX = /^([A-Za-z0-9!#$%&'*+/=?^_`{|}~.-])[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]*@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)$/;
 
 /**
  * Mask the string if it is an email address, keeping only the first character
