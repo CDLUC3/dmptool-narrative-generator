@@ -128,7 +128,7 @@ const csv = await import('../csv.js');
 const pdf = await import('../pdf.js');
 const docx = await import('../docx.js');
 const txt = await import('../txt.js');
-const dataAccess= await import('../dataAccess.js');
+const dataAccess = await import('../dataAccess.js');
 const templateHtml = await import('../templateHtml.js');
 const app = (await import('../server.js')).default;
 
@@ -288,6 +288,90 @@ describe('Server', () => {
         expect(response.status).toBe(200);
         expect(response.body.contact.mbox).toBe('jane.doe@example.org');
         expect(response.body.contact.contact_id[0].identifier).toBe('jane.doe@example.org');
+      });
+    });
+
+    it('should default the display options to false when none are specified', async () => {
+      await request(app)
+        .get('/dmps/11.11111/A1B2C3/narrative.html');
+
+      expect(html.renderHTML).toHaveBeenCalledWith(
+        {
+          includeCoverPage: false,
+          includeSectionHeadings: false,
+          includeQuestionText: false,
+          includeUnansweredQuestions: false,
+          includeResearchOutputs: false,
+          includeRelatedWorks: false,
+          includeCustomizations: false,
+        },
+        expect.any(Object),
+        expect.any(Object),
+        mockMaDMP.dmp
+      );
+    });
+
+    it('should use the display options that were specified', async () => {
+      await request(app)
+        .get('/dmps/11.11111/A1B2C3/narrative.html?includeCoverPage=true&includeQuestionText=true&includeRelatedWorks=false');
+
+      expect(html.renderHTML).toHaveBeenCalledWith(
+        expect.objectContaining({ includeCoverPage: true, includeQuestionText: true, includeRelatedWorks: false }),
+        expect.any(Object),
+        expect.any(Object),
+        expect.any(Object)
+      );
+    });
+
+    describe('includeCustomizations', () => {
+      beforeEach(() => {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (mockMaDMP.dmp as any).narrative = {
+          template: {
+            id: 1,
+            title: 'Template',
+            section: [
+              { id: 1, type: 'BASE', order: 1, title: 'Base', question: [{ id: 1, type: 'BASE' }, { id: 2, type: 'CUSTOM' }] },
+              { id: 2, type: 'CUSTOM', order: 2, title: 'Custom', question: [{ id: 3, type: 'CUSTOM' }] },
+            ],
+          },
+        };
+      });
+
+      it('should leave out the customizations by default', async () => {
+        await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.html');
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rendered = (html.renderHTML as jest.Mock).mock.calls[0][3] as any;
+        expect(rendered.narrative.template.section).toEqual([
+          { id: 1, type: 'BASE', order: 1, title: 'Base', question: [{ id: 1, type: 'BASE' }] },
+        ]);
+      });
+
+      it('should leave out the customizations when false', async () => {
+        await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.html?includeCustomizations=false');
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const rendered = (html.renderHTML as jest.Mock).mock.calls[0][3] as any;
+        expect(rendered.narrative.template.section).toHaveLength(1);
+      });
+
+      it('should keep the customizations when true', async () => {
+        await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.html?includeCustomizations=true');
+
+        expect(html.renderHTML).toHaveBeenCalledWith(
+          expect.any(Object), expect.any(Object), expect.any(Object), mockMaDMP.dmp
+        );
+      });
+
+      it('should always return the full record as JSON', async () => {
+        const response = await request(app)
+          .get('/dmps/11.11111/A1B2C3/narrative.json');
+
+        expect(response.body.narrative.template.section).toHaveLength(2);
       });
     });
 
@@ -508,6 +592,18 @@ describe('Server', () => {
         expect.any(Object)
       );
       expect(pdf.renderPDF).not.toHaveBeenCalled();
+    });
+
+    it('should default the margins to millimeters when none are specified', async () => {
+      await request(app).get('/templates/10/narrative.docx');
+
+      expect(docx.renderDOCX).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.any(String),
+        expect.any(String),
+        { marginTop: 20, marginRight: 25.4, marginBottom: 20, marginLeft: 25.4 },
+        expect.any(Object)
+      );
     });
 
     it('should default to a PDF when there is no extension (e.g. a browser link)', async () => {

@@ -1,5 +1,7 @@
 import type { JwtPayload } from "jsonwebtoken";
 import sanitizeHtml from "sanitize-html";
+import type { DMPToolDMPType } from "@dmptool/types";
+import type { DMPExtensionNarrative } from "@dmptool/utils";
 
 /**
  * The JSON web token structure
@@ -38,7 +40,7 @@ export function safeNumber(value: string, fallback: number): number {
  * @param fallback The fallback value to use if the string cannot be converted to a boolean
  * @returns The converted boolean or the fallback value
  */
-export function safeBoolean(value: string, fallback: boolean): boolean | undefined {
+export function safeBoolean(value: string, fallback: boolean): boolean {
   if (["1", "on", "true", "yes"].includes(value?.toLowerCase())) {
     return true;
   } else if (["0", "off", "false", "no"].includes(value?.toLowerCase())) {
@@ -146,4 +148,29 @@ export function sanitizeHTML(html: string | undefined | null): string {
       a: ["http", "https", "mailto"],
     },
   });
+}
+
+/**
+ * Return a copy of the DMP without the template customizations: the CUSTOM sections
+ * (with their questions) and the CUSTOM questions that were added to BASE sections.
+ * The input is not modified.
+ *
+ * @param dmp The DMP to remove the customizations from
+ * @returns A copy of the DMP with only the BASE sections and questions in its narrative
+ */
+export function removeCustomizations(dmp: DMPToolDMPType["dmp"]): DMPToolDMPType["dmp"] {
+  const template = dmp?.narrative?.template as DMPExtensionNarrative | undefined;
+  if (!Array.isArray(template?.section)) return dmp;
+
+  const section = template.section
+    .filter((s) => s.type !== "CUSTOM")
+    .map((s) => ({
+      ...s,
+      question: Array.isArray(s.question) ? s.question.filter((q) => q.type !== "CUSTOM") : s.question,
+    }));
+
+  return {
+    ...dmp,
+    narrative: { ...dmp.narrative, template: { ...template, section } },
+  } as DMPToolDMPType["dmp"];
 }

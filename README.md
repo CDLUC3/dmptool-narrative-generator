@@ -56,22 +56,23 @@ The service supports the following output formats:
 The service supports the following query params which may be passed to help control the styling and what portions to display.
 - Specific DMP version
   - **version** A UTC ISO8601 formatted date (e.g. `2025-08-26T10:43:12Z`) (if omitted, the latest version of the DMP will be returned) 
-- Display (all default to true) (each can accept `true/false`, `yes/no` or `0/1`):
+- Display (all default to false) (each can accept `true/false`, `yes/no`, `on/off` or `0/1`):
   - **includeCoverPage** Whether the overview page should be included (N/A for CSV)
   - **includeSectionHeadings** Whether the template section titles and descriptions should be included
   - **includeQuestionText** Whether the question text should be included
   - **includeUnansweredQuestions** Whether unanswered questions should be included (will exclude the question text if false)
   - **includeResearchOutputs** Whether the research outputs should appear as an appendix page
-  - **includeRelatedWorks** Whther the related works should be included as an appendix page
+  - **includeRelatedWorks** Whether the related works should be included as an appendix page
+  - **includeCustomizations** Whether the custom sections and questions added to the template (e.g. by an institution) should be included (N/A for JSON, which always returns the full DMP)
 - Font:
   - **fontFamily** The font family to use (default is `Tinos, serif`, with the other option being `Roboto, sans-serif`)
   - **fontSize** The size of the font in points (default is `11`, `8` to `14` allowed)
   - **lineHeight** The height of a standard line (default is `120`)
 - Margin
-  - **marginBottom** The bottom page margin (default is `76px`)
-  - **marginLeft** The bottom page margin (default is `96px`)
-  - **marginRight** The bottom page margin (default is `96px`)
-  - **marginTop** The bottom page margin (default is `76px`)
+  - **marginBottom** The bottom page margin in millimeters (default is `20`)
+  - **marginLeft** The left page margin in millimeters (default is `25.4`)
+  - **marginRight** The right page margin in millimeters (default is `25.4`)
+  - **marginTop** The top page margin in millimeters (default is `20`)
 
 ## Usage
 

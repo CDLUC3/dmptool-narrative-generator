@@ -19,10 +19,20 @@ describe("renderHtmlTemplate", () => {
     includeUnansweredQuestions: true,
     includeResearchOutputs: true,
     includeRelatedWorks: true,
+    includeCustomizations: true,
   };
 
   const margin = { marginTop: 10, marginRight: 10, marginBottom: 10, marginLeft: 10 };
   const font = { fontFamily: "Arial", fontSize: "12pt", lineHeight: 120 };
+
+  it("renders the page margins in millimeters", () => {
+    const html = renderHTML(display, margin, font, { title: "Test Plan" } as never);
+
+    expect(html).toContain("margin-top: 10mm;");
+    expect(html).toContain("margin-right: 10mm;");
+    expect(html).toContain("margin-bottom: 10mm;");
+    expect(html).toContain("margin-left: 10mm;");
+  });
 
   it("renders cover page  for un-registered DMPs", () => {
     const html = renderHTML(display, margin, font, {
@@ -571,6 +581,7 @@ describe("renderHtmlTemplate", () => {
         includeQuestionText: false,
         includeUnansweredQuestions: false,
         includeRelatedWorks: false,
+        includeCustomizations: true,
       },
       margin,
       font,

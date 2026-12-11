@@ -184,7 +184,7 @@ function sectionToHTML(section: TemplateNarrativeSection): string {
  * Render a published Template (the sections and questions without any answers) as HTML.
  * This follows the layout of the old DMP Tool's Funder Requirements template export.
  *
- * @param margin The margins to use when rendering the HTML
+ * @param margin The page margins (in millimeters) to use when rendering the HTML
  * @param font The font to use when rendering the HTML
  * @param template The Template to render
  * @returns The rendered HTML
@@ -206,10 +206,10 @@ export function renderTemplateHTML(
       <title>${title}</title>
       <style>
         @page {
-          margin-top: ${margin?.marginTop}px;
-          margin-right: ${margin?.marginRight}px;
-          margin-bottom: ${margin?.marginBottom}px;
-          margin-left: ${margin?.marginLeft}px;
+          margin-top: ${margin?.marginTop}mm;
+          margin-right: ${margin?.marginRight}mm;
+          margin-bottom: ${margin?.marginBottom}mm;
+          margin-left: ${margin?.marginLeft}mm;
         }
         body {
           font-family: ${font?.fontFamily};

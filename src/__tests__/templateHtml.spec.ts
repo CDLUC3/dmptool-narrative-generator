@@ -2,7 +2,7 @@ import { describe, expect, it } from "@jest/globals";
 import type { TemplateNarrative } from "@dmptool/utils";
 import { renderTemplateHTML, templateTitle } from "../templateHtml.js";
 
-const margin = { marginTop: 76, marginRight: 96, marginBottom: 76, marginLeft: 96 };
+const margin = { marginTop: 20, marginRight: 25.4, marginBottom: 20, marginLeft: 25.4 };
 const font = { fontFamily: "Tinos, serif", fontSize: "11pt", lineHeight: 120 };
 
 function buildTemplate(overrides: Partial<TemplateNarrative> = {}): TemplateNarrative {
@@ -91,8 +91,8 @@ describe("renderTemplateHTML", () => {
     expect(html).toContain(
       "<h1>National Science Foundation (nsf.gov): Arctic Data Center: NSF Polar Programs</h1>"
     );
-    expect(html).toContain("margin-top: 76px;");
-    expect(html).toContain("margin-left: 96px;");
+    expect(html).toContain("margin-top: 20mm;");
+    expect(html).toContain("margin-left: 25.4mm;");
     expect(html).toContain("font-family: Tinos, serif;");
     expect(html).toContain("font-size: 11pt;");
   });

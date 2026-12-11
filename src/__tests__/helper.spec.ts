@@ -7,6 +7,7 @@ import {
   getFontFamily,
   escapeHTML,
   sanitizeHTML,
+  removeCustomizations,
  } from "../helper.js";
 
 describe("safeNumber", () => {
@@ -126,5 +127,49 @@ describe("sanitizeHTML", () => {
   it("should return an empty string for missing values", () => {
     expect(sanitizeHTML(undefined)).toEqual("");
     expect(sanitizeHTML(null)).toEqual("");
+  });
+});
+
+describe("removeCustomizations", () => {
+  const question = (id: number, type: string) => ({ id, type, order: id, text: `Question ${id}` });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dmp: any = {
+    title: "Test Plan",
+    narrative: {
+      download_url: "https://example.com/narrative",
+      template: {
+        id: 1,
+        title: "Template",
+        section: [
+          { id: 1, type: "BASE", order: 1, title: "Base section", question: [question(1, "BASE"), question(2, "CUSTOM"), question(3, "BASE")] },
+          { id: 2, type: "CUSTOM", order: 2, title: "Custom section", question: [question(4, "CUSTOM")] },
+          { id: 3, type: "BASE", order: 3, title: "Base section without questions" },
+        ],
+      },
+    },
+  };
+
+  it("should remove the CUSTOM sections and the CUSTOM questions in BASE sections", () => {
+    const result = removeCustomizations(dmp);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const sections = (result.narrative?.template as any).section;
+
+    expect(sections.map((s: { id: number }) => s.id)).toEqual([1, 3]);
+    expect(sections[0].question.map((q: { id: number }) => q.id)).toEqual([1, 3]);
+    expect(sections[1].question).toBeUndefined();
+    expect(result.title).toBe("Test Plan");
+    expect(result.narrative?.download_url).toBe("https://example.com/narrative");
+  });
+
+  it("should not modify the input", () => {
+    const original = JSON.parse(JSON.stringify(dmp));
+    removeCustomizations(dmp);
+    expect(dmp).toEqual(original);
+  });
+
+  it("should return the DMP as is when it has no narrative sections", () => {
+    const noNarrative = { title: "No narrative" };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    expect(removeCustomizations(noNarrative as any)).toBe(noNarrative);
   });
 });
